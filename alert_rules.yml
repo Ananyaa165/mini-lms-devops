@@ -1,0 +1,21 @@
+
+groups:
+  - name: mini-lms-alerts
+    rules:
+      - alert: MiniLMSDown
+        expr: up{job="mini-lms"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Mini LMS application is down"
+          description: "Prometheus cannot reach the Mini LMS application."
+
+      - alert: HighHTTP5xxErrorRate
+        expr: sum(rate(lms_http_requests_total{status=~"5.."}[5m])) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP 5xx errors detected"
+          description: "The Mini LMS application is generating server errors."
